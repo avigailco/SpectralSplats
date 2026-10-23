@@ -115,5 +115,3 @@ python -m json.tool /path/to/run/Final_Output/final_metrics.json
 ## Acknowledgements
 
 Our code builds on [Gaussian See, Gaussian Do (GSGD)](https://github.com/GSGD-MotionTransfer/GSGD) and [SC4D](https://github.com/JarrentWu1031/SC4D). We thank the authors for making their code publicly available.
-
-Third-party components retain their own licenses and author notices; see [NOTICE](NOTICE). In particular, the Gaussian rasterizer, `simple-knn`, and upstream kNN kernels have non-commercial terms. The root Apache license does not replace those third-party licenses.
