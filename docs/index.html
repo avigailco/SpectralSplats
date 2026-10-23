@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpectralSplats: Robust Differentiable Tracking via Spectral Moment Supervision</title>
+  <meta name="description" content="Project page for SpectralSplats." />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1c1e;
+      --muted: #5f6368;
+      --border: #dadce0;
+      --card-bg: #ffffff;
+      --accent: #1a73e8;
+      --btn-bg: #202124; 
+      --maxw: 1050px; 
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    
+    body {
+      margin: 0;
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.05rem; 
+      line-height: 1.7;
+    }
+
+    .container {
+      width: min(var(--maxw), calc(100% - 120px));
+      margin: 0 auto;
+    }
+
+    .hero { 
+      padding: 70px 0 40px; 
+      text-align: center; 
+    }
+    
+    .title {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.15;
+      font-weight: 700;
+      margin: 0 auto 25px;
+      max-width: 850px;
+      letter-spacing: -0.03em;
+      color: #202124;
+    }
+
+    .authors { 
+      margin: 15px 0 10px; 
+      font-size: 1.3rem; 
+      font-weight: 400;
+      color: #202124;
+    }
+
+    .authors a { color: inherit; text-decoration: none; transition: color 0.2s; }
+    .authors a:hover { color: var(--accent); }
+
+    .affiliations {
+      font-size: 1.15rem; 
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .affiliations span { margin: 0 15px; }
+    sup { font-size: 0.7em; margin-left: 1px; vertical-align: baseline; position: relative; top: -0.4em; }
+
+    .teaser-figure {
+      max-width: 100%; 
+      margin: 0 auto 50px;
+    }
+
+    /* Teaser grid: five items in one row */
+    .teaser-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr); 
+      gap: 10px; 
+      margin-bottom: 25px;
+    }
+
+    .teaser-item { text-align: center; }
+    .teaser-item span.label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.8rem; 
+      margin-bottom: 12px;
+      color: #202124;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .media-container {
+      width: 100%;
+      aspect-ratio: 1 / 1.1; 
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      background: #fff;
+    }
+
+    .panel-bg {
+      width: 100%;
+      height: 100%;
+      background-repeat: no-repeat;
+      background-position: center; 
+      background-size: cover; 
+    }
+
+    .gif-bg {
+      background-image: url('static/teaser_gif.gif');
+      background-size: 200% auto; 
+    }
+
+    .pixel-crop { background-position: left center; }
+    .ours-crop { background-position: right center; }
+
+    .caption.teaser-caption {
+      font-size: 1.05rem;
+      width: 100%;
+      margin: 0 auto;
+      line-height: 1.6;
+      text-align: center; 
+    }
+
+    .ablation-master-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .dog-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      background: #fdfdfd;
+    }
+
+    .ablation-grid {
+      display: grid;
+      grid-template-columns: 100px repeat(5, 1fr); 
+      gap: 8px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .grid-header {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding-bottom: 10px;
+    }
+
+    .method-label {
+      font-weight: 700;
+      text-align: center; 
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .vertical-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.85rem; 
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      letter-spacing: 0.02em;
+    }
+
+    .grid-item img, .grid-item video {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1.5px solid #eceff1;
+      background: #fff;
+    }
+
+    .misalignment-arrow-container {
+      grid-column: span 5;
+      position: relative;
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .arrow-line {
+      width: 100%;
+      height: 2px;
+      background: var(--muted);
+      position: relative;
+      margin-top: 5px;
+    }
+    .arrow-head {
+      position: absolute;
+      right: 0;
+      top: -4px;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid var(--muted);
+      border-right: 2px solid var(--muted);
+      transform: rotate(45deg);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 30px 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: white;
+      font-weight: 500;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover { background: #3c4043; transform: translateY(-1px); }
+
+    .section { padding: 70px 0; border-top: 1px solid var(--border); }
+
+    .section h2 {
+      text-align: center; font-size: 2.6rem; margin: 0 0 45px;
+      letter-spacing: -0.02em; font-weight: 700;
+    }
+
+    .tracking-section-title {
+      text-align: center; 
+      font-size: 2.0rem; 
+      margin: 50px 0 25px;
+      font-weight: 700;
+      color: #202124;
+    }
+
+    .experiment-description {
+      width: 100%;
+      margin: 0 auto 40px;
+      text-align: justify;
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .method-figure { width: 100%; margin: 0 auto 40px; display: table; }
+    .method-figure img { width: 100%; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 10px 30px -15px rgba(0,0,0,0.15); }
+
+    pre {
+      padding: 25px; border-radius: 18px; background: #202124; color: #e8eaed; font-size: 0.95rem; overflow-x: auto;
+    }
+
+    @media (max-width: 1100px) {
+      .ablation-master-grid { grid-template-columns: 1fr; }
+      .teaser-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+      .title { font-size: 2.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <h1 class="title">SpectralSplats: Robust Differentiable Tracking via Spectral Moment Supervision</h1>
+      
+      <div class="authors">
+        <a href="https://www.linkedin.com/in/avigail-cohen-rimon/" target="_blank">Avigail Cohen Rimon</a><sup>1</sup>, &nbsp;
+        <a href="https://www.linkedin.com/in/amir-mann-research/" target="_blank">Amir Mann</a><sup>1</sup>, &nbsp;
+        <a href="https://mirela.net.technion.ac.il/" target="_blank">Mirela Ben Chen</a><sup>1</sup>, &nbsp;
+        <a href="https://orlitany.github.io/" target="_blank">Or Litany</a><sup>1, 2</sup>
+      </div>
+
+      <div class="affiliations">
+        <span><sup>1</sup>Technion - Israel Institute of Technology</span>
+        <span><sup>2</sup>NVIDIA</span>
+      </div>
+      
+      <div class="button-row">
+        <a class="btn" href="https://arxiv.org/abs/2603.24036" target="_blank"><i class="fa-solid fa-file-lines"></i> arXiv</a>
+        <a class="btn" href="https://github.com/avigailco/SpectralSplats" target="_blank"><i class="fa-brands fa-github"></i> Code</a>
+        <a class="btn" href="#citation"><i class="fa-solid fa-quote-left"></i> Citation</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section class="section" style="border-top:none; padding-top: 0;">
+      <div class="figure-block teaser-figure">
+        <div class="teaser-grid">
+          <div class="teaser-item teaser-setup-frame">
+            <span class="label">SCENE SETUP</span>
+            <div class="media-container"><div class="panel-bg" style="background-image: url('static/teaser_fig/fruits.png'); background-size: contain;"></div></div>
+          </div>
+          <div class="teaser-item">
+            <span class="label">SOURCE</span>
+            <div class="media-container"><div class="panel-bg" style="background-image: url('static/teaser_fig/source.png');"></div></div>
+          </div>
+          <div class="teaser-item">
+            <span class="label">TARGET</span>
+            <div class="media-container"><div class="panel-bg" style="background-image: url('static/teaser_fig/target.png');"></div></div>
+          </div>
+          <div class="teaser-item">
+            <span class="label">PIXEL</span>
+            <div class="media-container"><div class="panel-bg gif-bg pixel-crop"></div></div>
+          </div>
+          <div class="teaser-item">
+            <span class="label">OURS</span>
+            <div class="media-container"><div class="panel-bg gif-bg ours-crop"></div></div>
+          </div>
+        </div>
+        <div class="caption teaser-caption" style="text-align: justify;">
+          Starting from a <strong>SOURCE</strong> and a spatially distant <strong>TARGET</strong> with zero initial overlap, <strong>SpectralSplats (OURS)</strong> enables robust tracking by shifting supervision from the spatial domain to spectral moments, whereas pixel-only optimization (<strong>PIXEL</strong>) fails to converge.
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Abstract</h2>
+      <div style="max-width: 800px; margin: 0 auto; text-align: justify;">
+        <p>
+          3D Gaussian Splatting (3DGS) enables real-time, photorealistic novel view synthesis, making it a highly attractive representation for model-based video tracking. However, leveraging the differentiability of the 3DGS renderer "in the wild'" remains notoriously fragile. A fundamental bottleneck lies in the compact, local support of the Gaussian primitives. Standard photometric objectives implicitly rely on spatial overlap; if severe camera misalignment places the rendered object outside the target's local footprint, gradients strictly vanish, leaving the optimizer stranded. We introduce <strong>SpectralSplats</strong>, a robust tracking framework that resolves this "vanishing gradient" problem by shifting the optimization objective from the spatial to the frequency domain. By supervising the rendered image via a set of global complex sinusoidal features (Spectral Moments), we construct a global basin of attraction, ensuring that a valid, directional gradient toward the target exists across the entire image domain, even when pixel overlap is completely nonexistent. To harness this global basin without introducing periodic local minima associated with high frequencies, we derive a principled Frequency Annealing schedule from first principles, gracefully transitioning the optimizer from global convexity to precise spatial alignment. We demonstrate that SpectralSplats acts as a seamless, drop-in replacement for spatial losses across diverse deformation parameterizations (from MLPs to sparse control points), successfully recovering complex deformations even from severely misaligned initializations where standard appearance-based tracking catastrophically fails.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Breaking the Locality Trap</h2>
+      <div class="experiment-description">
+        <p>
+          Standard photometric objectives implicitly rely on spatial overlap between rendered primitives and the target. As illustrated in the 1D optimization analysis below, standard L2 gradients strictly vanish when pulses have no spatial overlap, leaving the optimizer stranded in a "locality trap". While static spectral supervision can provide a non-vanishing signal, high frequencies introduce severe phase-wrapping that creates false local minima. 
+        </p>
+        <p>
+          <strong>SpectralSplats (Ours)</strong> resolves this by supervising spectral moments through a principled frequency annealing schedule. By restricting initial supervision to low frequencies, we construct a globally convex basin of attraction that provides a valid, directional gradient from any initialization. As the spatial error decreases, our schedule seamlessly expands the active bandwidth to achieve high-frequency spatial precision without phase-wrapping, ensuring robust convergence.
+        </p>
+      </div>
+      <div class="method-figure">
+        <img src="static/method_1d.png" alt="1D optimization analysis">
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Experimental Results</h2>
+      <div class="experiment-description">
+        We evaluate robustness to initial alignment by shifting the initial 3DGS model in random directions with increasing radii, progressively reducing the spatial overlap between the rendering and target supervision. We conduct experiments on the controlled SC4D animations and the challenging, real-world GART Dog dataset, which exhibits noticeable deviations in pose and appearance between the model and supervision even at zero displacement due to inherent reconstruction challenges. We observe that <strong>Pixel</strong> loss fails to recover the correct pose as the shift increases, often drifting the asset out of frame. In contrast, <strong>SpectralSplats (Ours)</strong> remains stable and maintains a coherent structure across all displacement levels. These observations are further reflected in our quantitative evaluations of PSNR, SSIM, and LPIPS metrics for both training and novel views.
+      </div>
+
+      <h3 class="tracking-section-title">SC4D Tracking</h3>
+      <div class="ablation-master-grid">
+        <div class="dog-card">
+          <h3>SpiderMan</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__pixel__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__pixel__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__pixel__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__pixel__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__pixel__shift0_8.gif"></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__ours__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__ours__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__ours__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__ours__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/dancing_spiderman_deformed__ours__shift0_8.gif"></div>
+          </div>
+        </div>
+        <div class="dog-card">
+          <h3>Astronaut</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__pixel__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__pixel__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__pixel__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__pixel__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__pixel__shift0_8.gif"></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__ours__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__ours__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__ours__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__ours__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_astronaut_deformed__ours__shift0_8.gif"></div>
+          </div>
+        </div>
+        <div class="dog-card">
+          <h3>Kitten</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__pixel__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__pixel__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__pixel__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__pixel__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__pixel__shift0_8.gif"></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__ours__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__ours__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__ours__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__ours__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/looking_up_kitten_deformed__ours__shift0_8.gif"></div>
+          </div>
+        </div>
+        <div class="dog-card">
+          <h3>Aurorus</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__pixel__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__pixel__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__pixel__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__pixel__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__pixel__shift0_8.gif"></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__ours__shift0.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__ours__shift0_2.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__ours__shift0_4.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__ours__shift0_6.gif"></div>
+            <div class="grid-item"><img src="static/sc4d/walking_aurorus_deformed__ours__shift0_8.gif"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="method-figure" style="margin-top: 40px;">
+        <div class="caption teaser-caption" style="margin-bottom: 15px;">
+          Metric evaluations (PSNR, SSIM, and LPIPS) for training views (top row) and novel side views (bottom row) across the increasing shift radii.
+        </div>
+        <img src="static/sc4d_graphs.png" alt="SC4D shift experiment metrics for training and novel views">
+      </div>
+
+      <h3 class="tracking-section-title">GART (Dog Show) Tracking</h3>
+      <div class="ablation-master-grid">
+        <div class="dog-card">
+          <h3>Shiba</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.0/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.2/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.4/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.6/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.8/pixel_step_final.mp4"></video></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.0/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.2/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.4/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.6/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/shiba/0.8/spectral_step_final.mp4"></video></div>
+          </div>
+        </div>
+        <div class="dog-card">
+          <h3>French</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.0/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.2/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.4/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.6/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.8/pixel_step_final.mp4"></video></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.0/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.2/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.4/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.6/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/french/0.8/spectral_step_final.mp4"></video></div>
+          </div>
+        </div>
+        <div class="dog-card">
+          <h3>English</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.0/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.2/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.4/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.6/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.8/pixel_step_final.mp4"></video></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.0/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.2/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.4/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.6/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/english/0.8/spectral_step_final.mp4"></video></div>
+          </div>
+        </div>
+        <div class="dog-card">
+          <h3>Hound</h3>
+          <div class="ablation-grid">
+            <div></div><div class="grid-header">0.0</div><div class="grid-header">0.2</div><div class="grid-header">0.4</div><div class="grid-header">0.6</div><div class="grid-header">0.8</div>
+            <div class="method-label">Pixel</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.0/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.2/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.4/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.6/pixel_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.8/pixel_step_final.mp4"></video></div>
+            <div class="method-label">Ours</div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.0/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.2/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.4/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.6/spectral_step_final.mp4"></video></div>
+            <div class="grid-item"><video autoplay loop muted playsinline><source src="static/page_gifs/hound/0.8/spectral_step_final.mp4"></video></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="method-figure" style="margin-top: 40px;">
+        <div class="caption teaser-caption" style="margin-bottom: 15px;">
+          Metric evaluations (PSNR, SSIM, and LPIPS) for training views across the increasing shift radii.
+        </div>
+        <img src="static/gart_graphs.png" alt="GART shift experiment metrics for training and novel views">
+      </div>
+    </section>
+
+    <section class="section" id="citation">
+      <h2>Citation</h2>
+      <pre>@misc{rimon2026spectralsplatsrobustdifferentiabletracking,
+      title={SpectralSplats: Robust Differentiable Tracking via Spectral Moment Supervision}, 
+      author={Avigail Cohen Rimon and Amir Mann and Mirela Ben Chen and Or Litany},
+      year={2026},
+      eprint={2603.24036},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2603.24036}, 
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="padding: 60px 0; text-align: center; color: var(--muted); border-top: 1px solid var(--border);">
+      &copy; 2026 SpectralSplats.
+    </div>
+  </footer>
+
+</body>
+</html>

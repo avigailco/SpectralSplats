@@ -1,0 +1,44 @@
+SpectralSplats third-party attribution
+====================================
+
+This project includes code adapted from Gaussian See, Gaussian Do (GSGD),
+by Yarin Bekor, Gal Harari, Or Perel, and Or Litany:
+https://github.com/GSGD-MotionTransfer/GSGD
+GSGD is distributed under the Apache License, Version 2.0.
+The training entry point, renderer, deformation utilities, and saving utilities
+have been modified for SpectralSplats. The motion neural field and multiview
+video utilities also originate from GSGD.
+
+SC4D, by Zijie Wu and collaborators:
+https://github.com/JarrentWu1031/SC4D
+See SC4D/LICENSE and the original notices in its source files. Its upstream
+foundations include DreamGaussian and SC-GS, credited in SC4D/README.md.
+
+Gaussian rasterization and simple-knn:
+Copyright (C) 2023, Inria, GRAPHDECO research group.
+These components retain their Gaussian-Splatting license, including its
+non-commercial research/evaluation restrictions. See
+diff-gaussian-rasterization/LICENSE.md and SC4D/simple-knn/LICENSE.md.
+
+KNN_CUDA:
+PyTorch/Aten wrapper by Shuaipeng Li (sli@mail.bnu.edu.cn), originally published
+at https://github.com/unlimblue/KNN_CUDA.
+The CUDA kernel identifies itself as adapted from Vincent Garcia's kNN-CUDA,
+with modifications by Christopher B. Choy:
+https://github.com/vincentfpgarcia/kNN-CUDA
+https://github.com/chrischoy/pytorch_knn_cuda
+The original kernel authors are Vincent Garcia, Eric Debreuve, and Michel
+Barlaud. Their upstream kernel license is reproduced in KNN_CUDA/LICENSE.md
+(Creative Commons Attribution-Noncommercial-Share Alike 3.0 Unported).
+That upstream license is not a new license grant for separately authored
+wrapper contributions. Original source headers and README credits are retained.
+
+Reenactment workflow:
+https://github.com/galhar/reenact-anything
+See reenact-anything/LICENSE and its README for attribution to the Reenact
+Anything paper and SVD_Xtend. The Hugging Face copyright and Apache license
+notice in reenact_target.py are retained.
+
+Other third-party source files retain their original notices and terms.
+The root Apache License does not replace the licenses of bundled third-party
+components. This NOTICE records attribution and does not grant additional rights.

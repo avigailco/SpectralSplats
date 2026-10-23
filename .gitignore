@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Build/install artifacts
+build/
+*.egg-info/
+# Dependency source cloned by setup.sh
+chamferdist/
+# Legacy bundled executable; setup installs Ninja through Conda.
+KNN_CUDA/ninja
+# Compiled Python/CUDA extensions
+**/_ext/
+
+# Logs
+*.log
+
+# Environments / secrets
+.env
+
+# Research outputs / data
+data/*
+!data/.gitkeep
+
+Outputs*/
+Results*/
+logs/
+wandb/
+newton_logs/
+gart_results/
+
+# Checkpoints
+*.pt
+*.pth
+*.ckpt
